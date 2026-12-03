@@ -6,7 +6,6 @@ import org.springframework.core.ParameterizedTypeReference
 import org.springframework.stereotype.Service
 import org.springframework.web.reactive.function.client.WebClient
 import uk.gov.justice.digital.hmpps.adjustments.api.model.prisonapi.CourtDateChargeAndOutcomes
-import uk.gov.justice.digital.hmpps.adjustments.api.model.prisonapi.Prison
 import uk.gov.justice.digital.hmpps.adjustments.api.model.prisonapi.SentenceAndOffences
 
 @Service
@@ -30,15 +29,6 @@ class PrisonApiClient(@Qualifier("prisonApiWebClient") private val webClient: We
       .uri("/api/offender-sentences/booking/$bookingId/sentences-and-offences")
       .retrieve()
       .bodyToMono(typeReference<List<SentenceAndOffences>>())
-      .block()!!
-  }
-
-  fun getPrison(prisonId: String): Prison {
-    log.info("Requesting details for prisonId $prisonId")
-    return webClient.get()
-      .uri("/api/agencies/$prisonId?activeOnly=false")
-      .retrieve()
-      .bodyToMono(typeReference<Prison>())
       .block()!!
   }
 }

@@ -2,7 +2,6 @@ package uk.gov.justice.digital.hmpps.adjustments.api.service
 
 import jakarta.transaction.Transactional
 import org.springframework.stereotype.Component
-import uk.gov.justice.digital.hmpps.adjustments.api.client.PrisonApiClient
 import uk.gov.justice.digital.hmpps.adjustments.api.client.PrisonerSearchApiClient
 import uk.gov.justice.digital.hmpps.adjustments.api.entity.AdjustmentSource
 import uk.gov.justice.digital.hmpps.adjustments.api.entity.AdjustmentType
@@ -20,7 +19,7 @@ import uk.gov.justice.digital.hmpps.adjustments.api.respository.ReviewPreviousUa
 @Component
 class ReviewPreviousUalService(
   private val prisonService: PrisonService,
-  private val prisonApiClient: PrisonApiClient,
+  private val prisonReferenceService: PrisonReferenceService,
   private val prisonerSearchApiClient: PrisonerSearchApiClient,
   private val adjustmentRepository: AdjustmentRepository,
   private val reviewPreviousUalResultRepository: ReviewPreviousUalResultRepository,
@@ -42,7 +41,7 @@ class ReviewPreviousUalService(
     return unreviewedPreviousUal.map { ual ->
       val latestHistory = ual.adjustmentHistory.sortedBy { it.changeAt }
         .last { it.changeType !in listOf(ChangeType.MERGE, ChangeType.RELEASE, ChangeType.ADMISSION) }
-      val prisonDescription = latestHistory.prisonId?.let { prisonApiClient.getPrison(it).description }
+      val prisonDescription = latestHistory.prisonId?.let { prisonReferenceService.getPrisonName(it) }
       PreviousUnlawfullyAtLargeAdjustmentForReview(
         id = ual.id,
         fromDate = requireNotNull(ual.fromDate) { "UAL adjustments must have a from date" },

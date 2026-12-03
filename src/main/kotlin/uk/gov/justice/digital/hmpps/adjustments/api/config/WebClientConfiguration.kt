@@ -14,6 +14,8 @@ class WebClientConfiguration(
   @Value("\${hmpps.auth.url}") private val oauthApiUrl: String,
   @Value("\${prison.api.url}") private val prisonApiUri: String,
   @Value("\${prison.api.timeout-seconds:90}") private val prisonApiTimeoutSeconds: Long,
+  @Value("\${prison-register.api.url}") private val prisonRegisterApiUri: String,
+  @Value("\${prison-register.api.timeout-seconds:30}") private val prisonRegisterApiTimeoutSeconds: Long,
   @Value("\${adjudications.api.url}") private val adjudicationsApiUri: String,
   @Value("\${adjudications.api.timeout-seconds:1}") private val adjudicationsApiTimeoutSeconds: Long,
   @Value("\${calculate-release-dates.api.url}") private val calculateReleaseDatesApiUrl: String,
@@ -51,6 +53,14 @@ class WebClientConfiguration(
         timeout = Duration.ofSeconds(prisonApiTimeoutSeconds),
       )
   }
+
+  @Bean
+  fun prisonRegisterApiWebClient(authorizedClientManager: OAuth2AuthorizedClientManager, builder: WebClient.Builder): WebClient = builder.authorisedWebClient(
+    authorizedClientManager = authorizedClientManager,
+    registrationId = "hmpps-api",
+    url = prisonRegisterApiUri,
+    timeout = Duration.ofSeconds(prisonRegisterApiTimeoutSeconds),
+  )
 
   @Bean
   fun calculateReleaseDatesApiWebClient(authorizedClientManager: OAuth2AuthorizedClientManager, builder: WebClient.Builder): WebClient = builder.authorisedWebClient(

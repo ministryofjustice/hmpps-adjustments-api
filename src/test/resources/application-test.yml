@@ -41,6 +41,11 @@ prison:
   api:
     url: http://localhost:8332
 
+# Wiremock agency register
+prison-register:
+  api:
+    url: http://localhost:8337
+
 adjudications:
   api:
     url: http://localhost:8333

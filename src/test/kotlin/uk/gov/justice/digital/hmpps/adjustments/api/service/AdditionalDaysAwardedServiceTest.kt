@@ -37,7 +37,6 @@ import uk.gov.justice.digital.hmpps.adjustments.api.model.adjudications.Hearing
 import uk.gov.justice.digital.hmpps.adjustments.api.model.adjudications.OutcomeAndHearing
 import uk.gov.justice.digital.hmpps.adjustments.api.model.adjudications.Punishment
 import uk.gov.justice.digital.hmpps.adjustments.api.model.adjudications.Schedule
-import uk.gov.justice.digital.hmpps.adjustments.api.model.prisonapi.Prison
 import uk.gov.justice.digital.hmpps.adjustments.api.model.prisonapi.SentenceAndOffences
 import uk.gov.justice.digital.hmpps.adjustments.api.model.prisonersearchapi.Prisoner
 import uk.gov.justice.digital.hmpps.adjustments.api.respository.AdjustmentRepository
@@ -54,7 +53,8 @@ class AdditionalDaysAwardedServiceTest {
   private val prisonerSearchApiClient = mock<PrisonerSearchApiClient>()
   private val prospectiveAdaRejectionRepository = mock<ProspectiveAdaRejectionRepository>()
   private val adjudicationApiClient = mock<AdjudicationApiClient>()
-  private val adjudicationsLookupService = AdjudicationsLookupService(adjudicationApiClient, prisonApiClient)
+  private val prisonReferenceService = mock<PrisonReferenceService>()
+  private val adjudicationsLookupService = AdjudicationsLookupService(adjudicationApiClient, prisonReferenceService)
 
   private val additionalDaysAwardedService =
     AdditionalDaysAwardedService(prisonService, adjustmentRepository, prospectiveAdaRejectionRepository, prisonApiClient, prisonerSearchApiClient, adjudicationsLookupService, FeatureToggles(true))
@@ -70,7 +70,7 @@ class AdditionalDaysAwardedServiceTest {
         dateOfBirth = LocalDate.parse("1995-03-08"),
       ),
     )
-    whenever(prisonApiClient.getPrison("MOR")).thenReturn(Prison(agencyId = "MOR", description = "Moorland (HMP & YOI)"))
+    whenever(prisonReferenceService.getPrisonName("MOR")).thenReturn("Moorland (HMP & YOI)")
   }
 
   @Nested

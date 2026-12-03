@@ -17,7 +17,6 @@ import org.springframework.transaction.annotation.Isolation
 import org.springframework.transaction.annotation.Propagation
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.reactive.function.client.WebClientResponseException
-import uk.gov.justice.digital.hmpps.adjustments.api.client.PrisonApiClient
 import uk.gov.justice.digital.hmpps.adjustments.api.client.PrisonerSearchApiClient
 import uk.gov.justice.digital.hmpps.adjustments.api.client.RemandAndSentencingApiClient
 import uk.gov.justice.digital.hmpps.adjustments.api.config.AuthAwareAuthenticationToken
@@ -77,7 +76,7 @@ class AdjustmentsTransactionalService(
   val adjustmentRepository: AdjustmentRepository,
   val objectMapper: ObjectMapper,
   private val prisonService: PrisonService,
-  private val prisonApiClient: PrisonApiClient,
+  private val prisonReferenceService: PrisonReferenceService,
   private val prisonerSearchApiClient: PrisonerSearchApiClient,
   private val remandAndSentencingApiClient: RemandAndSentencingApiClient,
   private val sentenceInfoService: SentenceInfoService,
@@ -507,7 +506,7 @@ class AdjustmentsTransactionalService(
   private fun mapToDto(adjustment: Adjustment): AdjustmentDto {
     val latestHistory = adjustment.adjustmentHistory.sortedBy { it.changeAt }.last { it.changeType !in listOf(ChangeType.MERGE, ChangeType.RELEASE, ChangeType.ADMISSION) }
     val legacyData = objectMapper.convertValue(adjustment.legacyData, LegacyData::class.java)
-    val prisonDescription = latestHistory.prisonId?.let { prisonApiClient.getPrison(it).description }
+    val prisonDescription = latestHistory.prisonId?.let { prisonReferenceService.getPrisonName(it) }
     return AdjustmentDto(
       id = adjustment.id,
       person = adjustment.person,
