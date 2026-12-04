@@ -2,7 +2,6 @@ package uk.gov.justice.digital.hmpps.adjustments.api.service
 
 import org.springframework.stereotype.Service
 import uk.gov.justice.digital.hmpps.adjustments.api.client.AdjudicationApiClient
-import uk.gov.justice.digital.hmpps.adjustments.api.client.PrisonApiClient
 import uk.gov.justice.digital.hmpps.adjustments.api.enums.ChargeStatus
 import uk.gov.justice.digital.hmpps.adjustments.api.error.AdjudicationError
 import uk.gov.justice.digital.hmpps.adjustments.api.model.additionaldays.Ada
@@ -14,7 +13,7 @@ import java.time.LocalDate
 @Service
 class AdjudicationsLookupService(
   private val adjudicationApiClient: AdjudicationApiClient,
-  private val prisonApiClient: PrisonApiClient,
+  private val prisonReferenceService: PrisonReferenceService,
 ) {
 
   fun lookupAdas(nomsId: String): List<Ada> {
@@ -64,8 +63,10 @@ class AdjudicationsLookupService(
       return if (agencies.containsKey(heardAt)) {
         agencies[heardAt]
       } else {
-        val prisonDescription = prisonApiClient.getPrison(heardAt).description
-        agencies[heardAt] = prisonDescription!!
+        val prisonDescription = prisonReferenceService.getPrisonName(heardAt)
+        if (prisonDescription != null) {
+          agencies[heardAt] = prisonDescription
+        }
         prisonDescription
       }
     }
