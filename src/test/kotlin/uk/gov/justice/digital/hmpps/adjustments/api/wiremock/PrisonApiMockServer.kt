@@ -43,13 +43,6 @@ class PrisonApiExtension :
     prisonApi.start()
     prisonApi.stubSentencesAndOffences()
     prisonApi.stubGetUnusedDeductionsPrisonerDetails()
-    prisonApi.stubGetPrison("LDS", "Leeds")
-    prisonApi.stubGetPrison("DNI", "DNI Prison")
-    prisonApi.stubGetPrison("MRG", "Moorgate")
-    prisonApi.stubGetPrison("KMI", "Kirkham (HMP)")
-    prisonApi.stubGetPrison("PNI", "Preston (HMP)")
-    prisonApi.stubGetPrison("BMI", "Birmingham (HMP)")
-    prisonApi.stubGetPrison("ACI", "Arrington (HMP)")
     prisonApi.stubGetRecallPrisonerDetails()
     prisonApi.stubRecallSentenceAndOffences()
     prisonApi.stubGetUnusedDeductionsErrorPrisonerDetails()
@@ -151,23 +144,6 @@ class PrisonApiMockServer : WireMockServer(WIREMOCK_PORT) {
           .withStatus(200),
       ),
   )
-  fun stubGetPrison(prisonId: String, prisonDescription: String): StubMapping = stubFor(
-    get("/api/agencies/$prisonId?activeOnly=false")
-      .willReturn(
-        aResponse()
-          .withHeader("Content-Type", "application/json")
-          .withBody(
-            """
-              {
-                 "agencyId": "$prisonId",
-                 "description": "$prisonDescription"
-              }
-            """.trimIndent(),
-          )
-          .withStatus(200),
-      ),
-  )
-
   fun stubGetRecallPrisonerDetails(): StubMapping = stubFor(
     get("/api/offenders/$RECALL_PRISONER_ID")
       .willReturn(

@@ -10,7 +10,6 @@ import org.mockito.kotlin.never
 import org.mockito.kotlin.times
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
-import uk.gov.justice.digital.hmpps.adjustments.api.client.PrisonApiClient
 import uk.gov.justice.digital.hmpps.adjustments.api.client.PrisonerSearchApiClient
 import uk.gov.justice.digital.hmpps.adjustments.api.entity.Adjustment
 import uk.gov.justice.digital.hmpps.adjustments.api.entity.AdjustmentHistory
@@ -30,7 +29,6 @@ import uk.gov.justice.digital.hmpps.adjustments.api.model.CreateResponseDto
 import uk.gov.justice.digital.hmpps.adjustments.api.model.UnlawfullyAtLargeDto
 import uk.gov.justice.digital.hmpps.adjustments.api.model.previousual.PreviousUnlawfullyAtLargeAdjustmentForReview
 import uk.gov.justice.digital.hmpps.adjustments.api.model.previousual.PreviousUnlawfullyAtLargeReviewRequest
-import uk.gov.justice.digital.hmpps.adjustments.api.model.prisonapi.Prison
 import uk.gov.justice.digital.hmpps.adjustments.api.model.prisonapi.SentenceAndOffences
 import uk.gov.justice.digital.hmpps.adjustments.api.model.prisonersearchapi.Prisoner
 import uk.gov.justice.digital.hmpps.adjustments.api.respository.AdjustmentRepository
@@ -41,7 +39,7 @@ import java.util.UUID
 
 class ReviewPreviousUalServiceTest {
   private val prisonService: PrisonService = mock()
-  private val prisonApiClient: PrisonApiClient = mock()
+  private val prisonReferenceService: PrisonReferenceService = mock()
   private val prisonerSearchApiClient: PrisonerSearchApiClient = mock()
   private val adjustmentRepository: AdjustmentRepository = mock()
   private val reviewPreviousUalResultRepository: ReviewPreviousUalResultRepository = mock()
@@ -50,7 +48,7 @@ class ReviewPreviousUalServiceTest {
   private val service =
     ReviewPreviousUalService(
       prisonService,
-      prisonApiClient,
+      prisonReferenceService,
       prisonerSearchApiClient,
       adjustmentRepository,
       reviewPreviousUalResultRepository,
@@ -86,7 +84,7 @@ class ReviewPreviousUalServiceTest {
         adjustmentType = AdjustmentType.UNLAWFULLY_AT_LARGE,
       ),
     ).thenReturn(listOf(adjustmentWithAPrison, adjustmentWithoutAPrison))
-    whenever(prisonApiClient.getPrison(PRISON_ID)).thenReturn(Prison(PRISON_ID, "Brixton (HMP)"))
+    whenever(prisonReferenceService.getPrisonName(PRISON_ID)).thenReturn("Brixton (HMP)")
 
     val result = service.findPreviousUalToReview(PERSON_ID)
 
@@ -135,7 +133,7 @@ class ReviewPreviousUalServiceTest {
         adjustmentType = AdjustmentType.UNLAWFULLY_AT_LARGE,
       ),
     ).thenReturn(listOf(adjustment))
-    whenever(prisonApiClient.getPrison(PRISON_ID)).thenReturn(Prison(PRISON_ID, "Brixton (HMP)"))
+    whenever(prisonReferenceService.getPrisonName(PRISON_ID)).thenReturn("Brixton (HMP)")
 
     val result = service.findPreviousUalToReview(PERSON_ID, SENTENCE_DETAILS)
 
