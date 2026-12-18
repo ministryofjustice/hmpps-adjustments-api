@@ -3,6 +3,7 @@
 [![CircleCI](https://circleci.com/gh/ministryofjustice/hmpps-adjustments-api/tree/main.svg?style=svg)](https://circleci.com/gh/ministryofjustice/hmpps-adjustments-api)
 [![Docker Repository on Quay](https://quay.io/repository/hmpps/hmpps-adjustments-api/status "Docker Repository on Quay")](https://quay.io/repository/hmpps/hmpps-adjustments-api)
 [![API docs](https://img.shields.io/badge/API_docs_-view-85EA2D.svg?logo=swagger)](https://hmpps-adjustments-api-dev.hmpps.service.justice.gov.uk/webjars/swagger-ui/index.html?configUrl=/v3/api-docs)
+[![Github Pages](https://img.shields.io/badge/github%20pages-121013?style=for-the-badge&logo=github&logoColor=white)](https://ministryofjustice.github.io/hmpps-adjustments-api)
 
 This is an api for release date adjustments data.
 
