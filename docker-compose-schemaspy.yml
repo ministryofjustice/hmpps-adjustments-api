@@ -1,0 +1,22 @@
+services:
+  adjustments-db:
+    image: postgres:18
+    networks:
+      - hmpps
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_PASSWORD=adjustments
+      - POSTGRES_USER=adjustments
+      - POSTGRES_DB=adjustments
+  localstack:
+    image: localstack/localstack:3
+    networks:
+      - hmpps
+    ports:
+      - "4566:4566"
+    environment:
+      - SERVICES=sns,sqs
+      - DEFAULT_REGION=eu-west-2
+networks:
+  hmpps:
