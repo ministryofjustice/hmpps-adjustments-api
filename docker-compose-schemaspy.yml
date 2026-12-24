@@ -1,6 +1,6 @@
 services:
   adjustments-db:
-    image: postgres:18
+    image: postgres:19
     networks:
       - hmpps
     ports:
